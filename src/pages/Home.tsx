@@ -11,9 +11,11 @@ const titles = [
 
 function getDifferentIndex(current: number, length: number) {
   let next = current;
+
   while (next === current) {
     next = Math.floor(Math.random() * length);
   }
+
   return next;
 }
 
@@ -26,37 +28,32 @@ export default function Home() {
   const isAnimatingRef = useRef(false);
 
   useEffect(() => {
-    currentIndexRef.current = currentIndex;
-  }, [currentIndex]);
-
-  useEffect(() => {
-    isAnimatingRef.current = isAnimating;
-  }, [isAnimating]);
-
-  useEffect(() => {
-    const animationDuration = 800;
     const intervalDuration = 3200;
 
     const interval = window.setInterval(() => {
       if (isAnimatingRef.current) return;
 
       const current = currentIndexRef.current;
-      const next = getDifferentIndex(current, titles.length-1);
+
+      // FIX: use titles.length, not titles.length - 1
+      const next = getDifferentIndex(current, titles.length);
 
       setNextIndex(next);
-      setIsAnimating(true);
-      isAnimatingRef.current = true;
 
-      window.setTimeout(() => {
-        setCurrentIndex(next);
-        currentIndexRef.current = next;
-        setIsAnimating(false);
-        isAnimatingRef.current = false;
-      }, animationDuration);
+      isAnimatingRef.current = true;
+      setIsAnimating(true);
     }, intervalDuration);
 
     return () => window.clearInterval(interval);
   }, []);
+
+  const handleAnimationEnd = () => {
+    currentIndexRef.current = nextIndex;
+    setCurrentIndex(nextIndex);
+
+    isAnimatingRef.current = false;
+    setIsAnimating(false);
+  };
 
   return (
     <div className="homeContainer">
@@ -64,17 +61,34 @@ export default function Home() {
         <h1 className="homeTitle">
           <span className="homeTitleStatic">I am a</span>
 
-          <span className="slotWindow" aria-live="polite" aria-atomic="true">
-            <span className={`slotReel ${isAnimating ? "isAnimating" : ""}`}>
-              <span className="slotItem">{titles[currentIndex]}</span>
-              <span className="slotItem">{titles[nextIndex]}</span>
+          <span
+            className="slotWindow"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <span
+              className={`slotReel ${
+                isAnimating ? "isAnimating" : ""
+              }`}
+              onAnimationEnd={handleAnimationEnd}
+            >
+              <span className="slotItem">
+                {titles[currentIndex]}
+              </span>
+
+              <span className="slotItem">
+                {titles[nextIndex]}
+              </span>
             </span>
           </span>
         </h1>
       </div>
 
       <div className="homeImage">
-        <img src={`${import.meta.env.BASE_URL}profile.jpg`} alt="Profile portrait" />
+        <img
+          src={`${import.meta.env.BASE_URL}profile.jpg`}
+          alt="Profile portrait"
+        />
       </div>
     </div>
   );

@@ -50,26 +50,34 @@
   overflow: hidden;
 }
 
+.slotItem {
+  height: 1.22em;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--accent);
+  padding-bottom: 0.1em;
+}
+
 .slotReel {
   display: flex;
   flex-direction: column;
   transform: translateY(0);
-  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .slotReel.isAnimating {
-  transform: translateY(-1.22em);
+  animation: slotRoll 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.slotItem {
-  height: 1.22em;
-  display: block;
-  align-items: center;
-  text-align: left;
-  white-space: nowrap;
-  color: var(--accent);
-  padding-bottom: 0.1em;
+@keyframes slotRoll {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-1.22em);
+  }
 }
 
 .homeImage {
