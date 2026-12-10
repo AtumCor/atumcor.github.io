@@ -37,7 +37,7 @@ The landing page asks visitors to pick a side (click, or press **M** / **C**). E
 
 ### Easter Eggs
 
-* Enter the **Konami code** (↑ ↑ ↓ ↓ ← → ← → B A) anywhere to open **Pastime Works**, a hidden, rain-soaked pixel-art ruin inspired by Rain World. My interests are glowing pearls to find and read, a few white cats are there to pet, a rain-cycle timer ends in a downpour, and reading four pearls lets you hibernate. Enter the code again or press **Esc** to leave.
+* Enter the **Konami code** (↑ ↑ ↓ ↓ ← → ← → B A) anywhere to open a hidden **Interests** page laid out like Factorio's character screen: my photo as the character, my interests as items in the inventory, and an item tooltip docked to the right. Point at an item to inspect it, click (or use the arrow keys) to keep it selected, a conveyor belt carries them along the bottom, and inspecting all seven earns an achievement. Enter the code again or press **Esc** to leave.
 * Press **Space** five times quickly to summon **Bongo Cat** (or type `bongo` in the CS console).
 * Press **G** on the Math side for gravity on the network backdrop, or **Shift+G** for a black hole.
 * In the CS console: `hat`, `sv_cheats 1`, then `impulse 101`, `mat_wireframe 1`, `noclip`, and `sudo hire jerry`.
@@ -73,7 +73,7 @@ src/
  │   ├─ Chooser.tsx      the two doors
  │   ├─ math/            chalkboard side
  │   ├─ cs/              level-editor side
- │   └─ interests/       Pastime Works (Konami code)
+ │   └─ interests/       the inventory page (Konami code)
  ├─ components/
  │   ├─ layout/          page scroller, sections, network backdrop
  │   └─ ui/              site showcase, easter eggs, toasts
