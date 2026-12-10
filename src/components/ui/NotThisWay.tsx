@@ -1,4 +1,5 @@
-import type { BlockPosition } from "../../hooks/useHorizontalWheel";
+export type BlockPosition = "top" | "bottom";
+
 
 export default function NotThisWay({
   show,

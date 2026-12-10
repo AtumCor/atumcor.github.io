@@ -1,0 +1,250 @@
+/* Sites built for friends & orgs: screenshot cards + live preview dialog */
+
+.siteShowcaseGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.2rem;
+}
+
+.siteCard {
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.siteCard:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+
+.siteCard:hover .techTags span {
+  border-color: var(--accent);
+}
+
+/* Screenshot "window" */
+
+.siteShot {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+  text-align: left;
+}
+
+.siteShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  transition: filter 0.22s ease;
+}
+
+.siteShotHint {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%) scale(0.96);
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.siteShotHint::before {
+  content: "▶ ";
+  font-size: 0.7em;
+}
+
+.siteShot:hover img,
+.siteShot:focus-visible img {
+  filter: brightness(0.7);
+}
+
+.siteShot:hover .siteShotHint,
+.siteShot:focus-visible .siteShotHint {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.siteShot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Fake browser toolbar, shared by the card and the dialog */
+
+.siteChrome {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.siteChromeDots {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.siteChromeDots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.siteChromeUrl {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--chip-bg);
+}
+
+/* Card text */
+
+.siteBody {
+  padding: 1rem 1.15rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+}
+
+.siteBody h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+/* Live preview dialog */
+
+.sitePreview {
+  width: min(1280px, 94vw);
+  height: min(860px, 88vh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text-1);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.sitePreview[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sitePreviewIn 0.22s ease;
+}
+
+.sitePreview::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.sitePreview .siteChrome {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.sitePreviewAction {
+  flex-shrink: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.sitePreviewAction:hover,
+.sitePreviewAction:focus-visible {
+  border-color: var(--accent);
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+.sitePreviewClose {
+  width: 2rem;
+  padding: 0.25rem 0;
+}
+
+.sitePreviewFrame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@keyframes sitePreviewIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .siteShowcaseGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sitePreview {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .sitePreviewAction:not(.sitePreviewClose) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siteCard,
+  .siteShot img,
+  .siteShotHint {
+    transition: none;
+  }
+
+  .sitePreview[open] {
+    animation: none;
+  }
+}

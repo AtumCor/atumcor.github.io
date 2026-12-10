@@ -8,13 +8,12 @@ type Node = {
   vy: number;
 };
 
-type SectionId = "home" | "projects" | "skills" | "experience" | "contact";
-
 type NeuralNetworkBackdropProps = {
   konamiProgress?: number;
   gravityMode?: boolean;
   blackHoleMode?: boolean;
-  sectionId?: SectionId;
+  /** id of the page on screen; each page tunes the network differently */
+  sectionId?: string;
 };
 
 type SectionTuning = {
@@ -25,57 +24,26 @@ type SectionTuning = {
   glowAlpha: number;
 };
 
-function getSectionTuning(section: SectionId): SectionTuning {
-  switch (section) {
-    case "home":
-      return {
-        speedMultiplier: 0.45,
-        connectionDistance: 110,
-        mouseDistance: 120,
-        nodeAlpha: 0.55,
-        glowAlpha: 0.1,
-      };
-    case "projects":
-      return {
-        speedMultiplier: 1.35,
-        connectionDistance: 220,
-        mouseDistance: 210,
-        nodeAlpha: 0.9,
-        glowAlpha: 0.28,
-      };
-    case "skills":
-      return {
-        speedMultiplier: 0.6,
-        connectionDistance: 190,
-        mouseDistance: 150,
-        nodeAlpha: 0.95,
-        glowAlpha: 0.3,
-      };
-    case "experience":
-      return {
-        speedMultiplier: 0.3,
-        connectionDistance: 125,
-        mouseDistance: 140,
-        nodeAlpha: 0.62,
-        glowAlpha: 0.12,
-      };
-    case "contact":
-      return {
-        speedMultiplier: 1.05,
-        connectionDistance: 150,
-        mouseDistance: 320,
-        nodeAlpha: 0.92,
-        glowAlpha: 0.24,
-      };
-    default:
-      return {
-        speedMultiplier: 1,
-        connectionDistance: 150,
-        mouseDistance: 180,
-        nodeAlpha: 0.75,
-        glowAlpha: 0.18,
-      };
-  }
+const DEFAULT_TUNING: SectionTuning = {
+  speedMultiplier: 1,
+  connectionDistance: 150,
+  mouseDistance: 180,
+  nodeAlpha: 0.75,
+  glowAlpha: 0.18,
+};
+
+/** Per-page personality for the Math side's pages. */
+const SECTION_TUNING: Record<string, SectionTuning> = {
+  home: { speedMultiplier: 0.45, connectionDistance: 110, mouseDistance: 120, nodeAlpha: 0.55, glowAlpha: 0.1 },
+  rocketry: { speedMultiplier: 1.35, connectionDistance: 170, mouseDistance: 200, nodeAlpha: 0.8, glowAlpha: 0.2 },
+  orbits: { speedMultiplier: 0.3, connectionDistance: 90, mouseDistance: 0, nodeAlpha: 0.35, glowAlpha: 0.05 },
+  research: { speedMultiplier: 0.6, connectionDistance: 220, mouseDistance: 150, nodeAlpha: 0.95, glowAlpha: 0.25 },
+  toolkit: { speedMultiplier: 0.3, connectionDistance: 125, mouseDistance: 140, nodeAlpha: 0.62, glowAlpha: 0.12 },
+  contact: { speedMultiplier: 1.05, connectionDistance: 150, mouseDistance: 320, nodeAlpha: 0.92, glowAlpha: 0.24 },
+};
+
+function getSectionTuning(section: string): SectionTuning {
+  return SECTION_TUNING[section] ?? DEFAULT_TUNING;
 }
 
 export default function NeuralNetworkBackdrop({
@@ -89,7 +57,7 @@ export default function NeuralNetworkBackdrop({
   const progressRef = useRef(konamiProgress);
   const gravityModeRef = useRef(gravityMode);
   const blackHoleModeRef = useRef(blackHoleMode);
-  const sectionIdRef = useRef<SectionId>(sectionId);
+  const sectionIdRef = useRef(sectionId);
 
   useEffect(() => {
     progressRef.current = konamiProgress;
@@ -149,8 +117,9 @@ export default function NeuralNetworkBackdrop({
       y: 0,
     };
 
+    // colours come from the surrounding side's CSS, so the chalkboard and whiteboard can differ
     const getCssVar = (name: string, fallback: string) => {
-      const value = getComputedStyle(document.body).getPropertyValue(name).trim();
+      const value = getComputedStyle(canvas).getPropertyValue(name).trim();
       return value || fallback;
     };
 
@@ -257,9 +226,10 @@ export default function NeuralNetworkBackdrop({
     };
 
     const draw = () => {
-      const surface = getCssVar("--surface", "#0f172a");
-      const accent = getCssVar("--accent", "#8b5cf6");
-      const text = getCssVar("--text-1", "#e5e7eb");
+      const accent = getCssVar("--net-line", "#d8dbd2");
+      const text = getCssVar("--net-dot", "#f3f1e7");
+      const lit = getCssVar("--net-lit", accent);
+      const hole = getCssVar("--net-hole", "#000000");
 
       const progress = progressRef.current;
       const gravityActive = gravityModeRef.current;
@@ -299,13 +269,8 @@ export default function NeuralNetworkBackdrop({
         timeSinceBigBang >= 0 &&
         timeSinceBigBang < BIG_BANG_GRAVITY_PAUSE;
 
+      // transparent canvas: the board behind it shows through
       ctx.clearRect(0, 0, width, height);
-
-      const bg = ctx.createLinearGradient(0, 0, width, height);
-      bg.addColorStop(0, surface);
-      bg.addColorStop(1, "#000000");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, width, height);
 
       // Bright flash + expanding shockwave.
       const bangAge = now - bigBangStartedAt;
@@ -488,7 +453,7 @@ export default function NeuralNetworkBackdrop({
         ctx.fill();
 
         if (blackHoleActive) {
-          ctx.fillStyle = hexToRgba("#000000", 0.9);
+          ctx.fillStyle = hexToRgba(hole, 0.9);
           ctx.beginPath();
           ctx.arc(
             gravityCenterX,
@@ -582,7 +547,7 @@ export default function NeuralNetworkBackdrop({
 
         if (isLit) {
           ctx.fillStyle = hexToRgba(
-            accent,
+            lit,
             0.2 + progressRatio * 0.25
           );
           ctx.beginPath();

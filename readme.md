@@ -1,8 +1,6 @@
 # Personal Portfolio Website
 
-A minimal, interactive portfolio website built with **React, TypeScript, and Vite**, designed to showcase projects, skills, experience, and contact information.
-
-The site uses a **horizontal scroll layout with page snapping**, subtle UI animations, and a continuous gradient background to create a clean, modern browsing experience.
+An interactive portfolio built with **React, TypeScript, and Vite**. Visitors start at two doors, **Math** or **CS**, and each side is its own themed site. A third side is hidden.
 
 🌐 **Live Site:**
 [https://atumcor.github.io](https://atumcor.github.io)
@@ -11,32 +9,38 @@ The site uses a **horizontal scroll layout with page snapping**, subtle UI anima
 
 # Features
 
-### Horizontal Navigation
+### The doors
 
-Instead of traditional vertical scrolling, the site uses **horizontal page navigation** with snapping between sections.
+The landing page asks visitors to pick a side (click, or press **M** / **C**). Each side uses the hash in the URL (`#math`, `#cs`), so links and the back button work.
 
-Pages included:
+### Math side: a chalkboard
 
-* Home
-* Projects
-* Skills
-* Experience
-* Contact
+* **Introductions**: a definition, claim and proof, with links into the other pages
+* **Rocketry**: the Buckeye Space Launch Initiative rocket, with its formulas and a schematic
+* **Orbit Lab**: drag to launch rockets around a planet; a live two-body simulation shows energy, eccentricity, periapsis and apoapsis
+* **Research**: HIGNN, with an animated message-passing diagram
+* **Toolkit** and **Office Hours** (contact, resume and academic CV)
+* A **CV** button in the top bar on every page
+* "Light theme" turns the chalkboard into a whiteboard; the eraser wipes the board
 
-### Smooth UI Interactions
+### CS side: a level editor
 
-* animated title rotation on the home page
-* hover effects for project and contact cards
-* animated page indicators
-* subtle gradient transitions across pages
+* Title bar, menus, tool palette, map tabs, a grid viewport, and an Object Properties panel that shows key/values for whatever you hover
+* Pages: **home**, **projects** (including live previews of sites built for friends and orgs), **loadout** (skills as items, plus a research tree), **experience**, **contact** (a voice menu)
+* A working console: press **`** and type `help`
+* The status bar's payload cart tracks how far through the pages you are
+
+### Navigation
+
+* Horizontal pages with snapping
+* Arrow keys, Page Up/Down, Home/End, and number keys
 
 ### Easter Eggs
 
-Hidden interactive elements are included for fun exploration.
-
-Example:
-
-* Press **Space multiple times** on the Contact page to activate **Bongo Cat mode**.
+* Enter the **Konami code** (↑ ↑ ↓ ↓ ← → ← → B A) anywhere to open **Pastime Works**, a hidden, rain-soaked pixel-art ruin inspired by Rain World. My interests are glowing pearls to find and read, a few white cats are there to pet, a rain-cycle timer ends in a downpour, and reading four pearls lets you hibernate. Enter the code again or press **Esc** to leave.
+* Press **Space** five times quickly to summon **Bongo Cat** (or type `bongo` in the CS console).
+* Press **G** on the Math side for gravity on the network backdrop, or **Shift+G** for a black hole.
+* In the CS console: `hat`, `sv_cheats 1`, then `impulse 101`, `mat_wireframe 1`, `noclip`, and `sudo hire jerry`.
 
 ---
 
@@ -64,28 +68,24 @@ Deployment
 
 ```text
 src/
+ ├─ App.tsx              picks a side from the URL hash
+ ├─ sides/
+ │   ├─ Chooser.tsx      the two doors
+ │   ├─ math/            chalkboard side
+ │   ├─ cs/              level-editor side
+ │   └─ interests/       Pastime Works (Konami code)
  ├─ components/
- │   ├─ layout/
- │   └─ ui/
- │
- ├─ pages/
- │   ├─ Home.tsx
- │   ├─ Projects.tsx
- │   ├─ Skills.tsx
- │   ├─ Experience.tsx
- │   └─ Contact.tsx
- │
+ │   ├─ layout/          page scroller, sections, network backdrop
+ │   └─ ui/              site showcase, easter eggs, toasts
+ ├─ hooks/               side routing, keyboard, Konami, gravity
+ ├─ data/                contact links shared by every side
  ├─ styles/
- │   ├─ layout/
- │   ├─ pages/
- │   └─ ui/
- │
- ├─ assets/
- │
- └─ App.tsx
+ │   ├─ layout/ ui/      shared styles
+ │   └─ sides/           one stylesheet per side
+ └─ assets/
 ```
 
-The site is organized around **page modules**, reusable UI components, and modular CSS styles.
+Each side loads on demand, so visitors only download the side they open.
 
 ---
 
@@ -138,13 +138,7 @@ dist/
 
 This repository is configured for **GitHub Pages deployment**.
 
-Because the repository name is:
-
-```
-atumcor.github.io
-```
-
-GitHub automatically serves the `main` branch as the live website.
+A GitHub Actions workflow (`.github/workflows/deploy.yml`) builds the site with Vite and publishes `dist/` to GitHub Pages.
 
 Any push to `main` updates the site.
 
@@ -155,10 +149,8 @@ Any push to `main` updates the site.
 Potential features planned for future versions:
 
 * project filtering by technology
-* animated skill visualizations
-* blog / notes section
-* improved accessibility support
-* additional hidden interactive elements
+* a blog / notes section
+* more secrets
 
 ---
 

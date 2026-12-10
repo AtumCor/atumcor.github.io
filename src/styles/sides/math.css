@@ -1,0 +1,993 @@
+/* =========================================================
+   Math side: a chalkboard (or, with "Light theme", a whiteboard)
+   ========================================================= */
+
+.mathSide {
+  --chalk-white: #f3f1e7;
+  --chalk-yellow: #f3e39a;
+  --chalk-pink: #f5afbf;
+  --chalk-blue: #a9d8f2;
+  --chalk-green: #bfe6a8;
+
+  --board: #24372d;
+  --frame: #5a3c24;
+
+  --text-1: var(--chalk-white);
+  --text-2: rgba(243, 241, 231, 0.84);
+  --muted: rgba(243, 241, 231, 0.58);
+  --border: rgba(243, 241, 231, 0.32);
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-strong: rgba(255, 255, 255, 0.07);
+  --link: var(--chalk-blue);
+  --accent: var(--chalk-yellow);
+
+  /* colours the network backdrop reads */
+  --net-line: #e4e6dc;
+  --net-dot: #f3f1e7;
+  --net-lit: #f3e39a;
+  --net-hole: #0d1310;
+
+  --hand: "Kalam", "Segoe Print", "Comic Sans MS", cursive;
+  --sketch: "Cabin Sketch", "Kalam", "Segoe Print", cursive;
+  --hand-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-family: var(--hand);
+  background-color: var(--board);
+  background-image:
+    var(--chalk-noise),
+    radial-gradient(ellipse at 18% 14%, rgba(255, 255, 255, 0.075), transparent 45%),
+    radial-gradient(ellipse at 82% 86%, rgba(255, 255, 255, 0.05), transparent 50%),
+    radial-gradient(ellipse at 60% 42%, rgba(255, 255, 255, 0.03), transparent 40%);
+}
+
+/* wooden frame */
+.mathSide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 12px var(--frame),
+    inset 0 0 0 14px rgba(0, 0, 0, 0.3),
+    inset 0 0 120px rgba(0, 0, 0, 0.45);
+}
+
+.mathSide.board--white {
+  --chalk-white: #1e2a44;
+  --chalk-yellow: #c2410c;
+  --chalk-pink: #be123c;
+  --chalk-blue: #1d4ed8;
+  --chalk-green: #15803d;
+
+  --board: #f6f7f4;
+  --frame: #b8bcc3;
+
+  --text-2: rgba(30, 42, 68, 0.86);
+  --muted: rgba(30, 42, 68, 0.6);
+  --border: rgba(30, 42, 68, 0.3);
+  --surface: rgba(30, 42, 68, 0.03);
+  --surface-strong: rgba(30, 42, 68, 0.06);
+
+  --net-line: #5b6b8c;
+  --net-dot: #1e2a44;
+  --net-lit: #c2410c;
+  --net-hole: #1e2a44;
+
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(228, 232, 236, 0.55)),
+    radial-gradient(ellipse at 70% 30%, rgba(30, 42, 68, 0.04), transparent 40%);
+}
+
+.mathSide.board--white::after {
+  box-shadow:
+    inset 0 0 0 12px var(--frame),
+    inset 0 0 0 14px rgba(0, 0, 0, 0.12),
+    inset 0 0 50px rgba(0, 0, 0, 0.08);
+}
+
+.chalkFilters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.mathSide p {
+  color: var(--text-2);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.mathSide h2,
+.mathSide h3 {
+  font-family: var(--sketch);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.mathSide h2 {
+  margin: 0.2rem 0 0.8rem;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.chalkText {
+  filter: url(#chalkRough);
+  text-shadow: 0 0 1px currentColor;
+}
+
+.board--white .chalkText,
+.board--white .chalkStroke {
+  filter: none;
+  text-shadow: none;
+}
+
+/* ---------- page frame ---------- */
+
+.mathSide .page {
+  padding: 72px 0 92px;
+}
+
+.mathSide .pageInner {
+  height: 100%;
+  gap: var(--space-3);
+}
+
+.mathSide .pageTitle {
+  display: inline-block;
+  padding-bottom: 6px;
+  font-family: var(--sketch);
+  font-weight: 700;
+  font-size: clamp(32px, 4.4vw, 50px);
+  letter-spacing: 0;
+  background: linear-gradient(var(--chalk-yellow), var(--chalk-yellow)) 0 100% / 55% 3px no-repeat;
+  filter: url(#chalkRough);
+}
+
+.board--white .mathSide .pageTitle,
+.mathSide.board--white .pageTitle {
+  filter: none;
+}
+
+.mathSide .modules {
+  padding: 6px 4px 6px 2px;
+}
+
+/* ---------- controls, tray, eraser ---------- */
+
+.mathControls {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 45;
+  display: flex;
+  gap: 0.5rem;
+}
+
+a.mathButton {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.mathButton,
+.chalkButton {
+  font-family: var(--hand);
+  font-size: 0.95rem;
+  color: var(--text-1);
+  background: rgba(0, 0, 0, 0.16);
+  border: 1.5px solid var(--border);
+  border-radius: var(--hand-radius);
+  padding: 0.3rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.board--white .mathButton,
+.board--white .chalkButton {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.mathButton:hover,
+.mathButton:focus-visible,
+.chalkButton:hover,
+.chalkButton:focus-visible {
+  border-color: var(--chalk-yellow);
+  transform: rotate(-1.5deg);
+}
+
+.toggleHover {
+  display: none;
+}
+
+.mathBoardToggle:hover .toggleDefault,
+.mathBoardToggle:focus-visible .toggleDefault {
+  display: none;
+}
+
+.mathBoardToggle:hover .toggleHover,
+.mathBoardToggle:focus-visible .toggleHover {
+  display: inline;
+}
+
+.chalkTray {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 45;
+  translate: -50% 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.85rem;
+  padding: 12px 18px 9px;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(#6b4a2e, #4b311d);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.board--white .chalkTray {
+  background: linear-gradient(#d9dce0, #aeb3ba);
+}
+
+.chalkStick {
+  position: relative;
+  width: 54px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 6px 6px 3px;
+  background: var(--stick);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  transition: translate 0.25s ease, rotate 0.25s ease, box-shadow 0.25s ease;
+}
+
+.chalk--white { --stick: #f2f0e8; }
+.chalk--yellow { --stick: #f3e39a; }
+.chalk--pink { --stick: #f5afbf; }
+.chalk--blue { --stick: #a9d8f2; }
+.chalk--green { --stick: #bfe6a8; }
+
+.board--white .chalkStick {
+  /* markers instead of chalk: a cap on the right end */
+  background: linear-gradient(90deg, #f4f4f4 0 68%, var(--stick) 68%);
+  filter: saturate(2.4) brightness(0.85);
+}
+
+.chalkStick:hover,
+.chalkStick:focus-visible {
+  translate: 0 -4px;
+}
+
+.chalkStick.isActive {
+  translate: 0 -9px;
+  rotate: -7deg;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.35);
+}
+
+.chalkStickLabel {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-family: var(--hand);
+  font-size: 0.82rem;
+  color: #f3f1e7;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.chalkStick:hover .chalkStickLabel,
+.chalkStick:focus-visible .chalkStickLabel,
+.chalkStick.isActive .chalkStickLabel {
+  opacity: 1;
+}
+
+.chalkStick.isActive .chalkStickLabel {
+  rotate: 7deg;
+}
+
+.chalkEraser {
+  width: 64px;
+  height: 22px;
+  margin-left: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  background: linear-gradient(#c8a27a 0 48%, #3f434a 48%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+  transition: rotate 0.2s ease;
+}
+
+.chalkEraser:hover,
+.chalkEraser:focus-visible {
+  rotate: -4deg;
+}
+
+.eraserSweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35vw;
+  width: 35vw;
+  z-index: 38;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14) 40%, rgba(255, 255, 255, 0.2) 60%, transparent);
+}
+
+.isErasing .eraserSweep {
+  animation: eraserSweep 1.6s ease-in-out;
+}
+
+.isErasing .mathScroller,
+.isErasing .neuralBackdrop {
+  animation: eraseFade 1.6s ease-in-out;
+}
+
+@keyframes eraserSweep {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 1;
+    translate: 170vw 0;
+  }
+}
+
+@keyframes eraseFade {
+  0% {
+    opacity: 1;
+    filter: none;
+  }
+  40%,
+  70% {
+    opacity: 0.04;
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* ---------- shared chalk pieces ---------- */
+
+.mathSide .chalkKicker {
+  margin: 0;
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chalk-yellow);
+}
+
+.chalkLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--chalk-blue);
+  cursor: pointer;
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  justify-self: start;
+  text-align: left;
+}
+
+.chalkLink:hover,
+.chalkLink:focus-visible {
+  color: var(--chalk-yellow);
+}
+
+.chalkWhisper {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.chalkBox {
+  padding: 1.3rem 1.5rem;
+  border: 2px solid var(--border);
+  border-radius: var(--hand-radius);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.chalkList {
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chalkList li {
+  position: relative;
+  margin: 0.35rem 0;
+  padding-left: 1.5em;
+  color: var(--text-2);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.chalkList li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--chalk-yellow);
+}
+
+.chalkTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.chalkTags span {
+  padding: 0.1rem 0.65rem;
+  border: 1.5px dashed var(--border);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.mathSide .chalkLead {
+  font-size: 1.12rem;
+}
+
+.chalkLead b {
+  color: var(--text-1);
+}
+
+.chalkHint kbd,
+.mathSide kbd {
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--hand);
+  color: var(--text-1);
+}
+
+/* formulas */
+
+.formulaBoard {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.1rem 0;
+}
+
+.mathSide .formula {
+  margin: 0;
+  line-height: 1.5;
+  font-family: var(--sketch);
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  color: var(--chalk-white);
+}
+
+.formula sub,
+.formula sup {
+  font-size: 0.62em;
+}
+
+.formulaWide {
+  margin: 0.8rem 0;
+}
+
+.formulaNote {
+  display: inline-block;
+  margin-left: 1rem;
+  font-family: var(--hand);
+  font-size: 0.85rem;
+  color: var(--chalk-pink);
+}
+
+.mGrid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 2rem;
+  align-items: center;
+  min-height: 100%;
+}
+
+/* diagrams */
+
+.rocketDiagram,
+.particleDiagram {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  color: var(--text-1);
+}
+
+.rocketDiagram svg {
+  width: 100%;
+  max-width: 340px;
+  max-height: 62vh;
+}
+
+.particleDiagram svg {
+  width: 100%;
+  max-width: 440px;
+}
+
+.rocketDiagram figcaption,
+.particleDiagram figcaption {
+  font-size: 0.9rem;
+  color: var(--muted);
+  rotate: -2deg;
+}
+
+.chalkStroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#chalkRough);
+}
+
+.chalkStroke .leader {
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+  opacity: 0.7;
+}
+
+.chalkStroke .chalkFill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.chalkLabel text {
+  fill: currentColor;
+  font-family: var(--hand);
+  font-size: 15px;
+}
+
+.chalkLabelSmall {
+  font-family: var(--hand);
+  font-size: 12px;
+  fill: var(--chalk-yellow);
+}
+
+.chalkLabel .chalkLabelSmall {
+  font-size: 12px;
+  fill: var(--chalk-yellow);
+}
+
+.particle {
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.particle.isTarget {
+  stroke: var(--chalk-yellow);
+  stroke-width: 3;
+}
+
+.particle.isNeighbour {
+  stroke: var(--chalk-blue);
+  stroke-width: 2.4;
+}
+
+.chalkStroke.cutoffRing {
+  stroke: var(--chalk-yellow);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 7;
+  opacity: 0.6;
+}
+
+.messageDot {
+  fill: var(--chalk-yellow);
+  offset-rotate: 0deg;
+  animation: messagePass 1.8s ease-in infinite;
+}
+
+@keyframes messagePass {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* ---------- Home ---------- */
+
+/* auto margins centre the content but never push it above the scroll origin */
+.mHome {
+  margin-block: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3rem;
+  align-items: center;
+}
+
+.mHomeText {
+  position: relative;
+  z-index: 1;
+}
+
+.mathSide .mHomeName {
+  margin: 0.3rem 0 1.1rem;
+  font-size: clamp(2.5rem, 5.6vw, 4.8rem);
+  line-height: 1.05;
+}
+
+.proof {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 62ch;
+  margin: 0;
+}
+
+.proof > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.8rem;
+}
+
+.proof dt {
+  font-family: var(--sketch);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--chalk-yellow);
+}
+
+.proof dd {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.proofSteps {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.qed {
+  display: block;
+  text-align: right;
+  font-size: 1.4rem;
+  color: var(--text-1);
+}
+
+.polaroid {
+  position: relative;
+  z-index: 1;
+  width: clamp(200px, 23vw, 290px);
+  margin: 0;
+  padding: 12px 12px 42px;
+  background: #f6f3ea;
+  rotate: 3deg;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+  transition: rotate 0.3s ease;
+}
+
+.polaroid:hover {
+  rotate: -1deg;
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.polaroid figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  text-align: center;
+  font-family: var(--hand);
+  font-size: 1.05rem;
+  color: #333;
+}
+
+.tape {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -4deg;
+  width: 96px;
+  height: 26px;
+  background: rgba(238, 228, 186, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.mHomeDoodles {
+  position: absolute;
+  inset: -2.5rem -1rem;
+  pointer-events: none;
+}
+
+.mHomeDoodles span {
+  position: absolute;
+  font-family: var(--sketch);
+  font-size: 1.1rem;
+  white-space: nowrap;
+  opacity: 0.22;
+}
+
+/* ---------- Orbit Lab ---------- */
+
+.mathSide #orbits .modules {
+  overflow: hidden;
+}
+
+.orbitLab {
+  display: grid;
+  grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+  gap: 1.5rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.orbitIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.orbitIntro h2 {
+  margin: 0;
+}
+
+.orbitButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.orbitReadout {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.3rem 0 0;
+}
+
+.orbitReadout > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+.orbitReadout dt {
+  font-family: var(--sketch);
+}
+
+.orbitReadout dd {
+  margin: 0;
+  text-align: right;
+  color: var(--chalk-yellow);
+  font-variant-numeric: tabular-nums;
+}
+
+.mathSide .orbitStatus {
+  min-height: 3.2em;
+  color: var(--chalk-pink);
+  font-size: 0.98rem;
+}
+
+.orbitBoard {
+  position: relative;
+  min-height: 340px;
+  border: 2px dashed var(--border);
+  border-radius: var(--hand-radius);
+  overflow: hidden;
+}
+
+.orbitCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ---------- Toolkit ---------- */
+
+.toolkit {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+
+.toolkitGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.toolCard {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--hand-radius);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.toolCard:nth-child(even) {
+  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+}
+
+.toolCard:hover {
+  transform: rotate(-1deg) scale(1.02);
+  border-color: var(--chalk-yellow);
+}
+
+.toolCard h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--chalk-yellow);
+}
+
+.mathSide .toolNote {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* ---------- Office hours ---------- */
+
+.officeHours {
+  display: grid;
+  align-content: center;
+  gap: 0.9rem;
+  max-width: 780px;
+  min-height: 100%;
+}
+
+.officeHours h2 {
+  margin: 0;
+}
+
+.officeList {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.officeList a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--text-1);
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.officeLabel {
+  font-family: var(--sketch);
+  font-weight: 700;
+}
+
+.officeDots {
+  flex: 1;
+  min-width: 2rem;
+  border-bottom: 2px dotted var(--border);
+  translate: 0 -5px;
+}
+
+.officeValue {
+  color: var(--chalk-blue);
+}
+
+.officeList a:hover .officeValue,
+.officeList a:focus-visible .officeValue {
+  color: var(--chalk-yellow);
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 860px) {
+  .mathSide .page {
+    padding: 64px 0 84px;
+  }
+
+  .mathControls {
+    top: 20px;
+    right: 20px;
+    left: 20px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .mathButton {
+    font-size: 0.85rem;
+    padding: 0.2rem 0.6rem;
+  }
+
+  .mGrid2,
+  .mHome,
+  .orbitLab {
+    grid-template-columns: 1fr;
+  }
+
+  .mHome {
+    gap: 1.5rem;
+  }
+
+  .polaroid {
+    justify-self: center;
+    width: 170px;
+    padding-bottom: 34px;
+  }
+
+  .proof > div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .mHomeDoodles {
+    display: none;
+  }
+
+  .mathSide #orbits .modules {
+    overflow-y: auto;
+  }
+
+  .orbitBoard {
+    min-height: 52vh;
+  }
+
+  .chalkTray {
+    gap: 0.5rem;
+    padding: 10px 12px 8px;
+  }
+
+  .chalkStick {
+    width: 32px;
+  }
+
+  .chalkEraser {
+    width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .messageDot,
+  .isErasing .eraserSweep,
+  .isErasing .mathScroller,
+  .isErasing .neuralBackdrop {
+    animation: none;
+  }
+
+  .chalkStick,
+  .polaroid,
+  .toolCard {
+    transition: none;
+  }
+}

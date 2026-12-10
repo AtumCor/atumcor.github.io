@@ -1,0 +1,631 @@
+/* =========================================================
+   Secret side (Konami code): rainy industrial ruins
+   ========================================================= */
+
+.rw {
+  --rw-sky-top: #d4d6dd;
+  --rw-sky-bottom: #b2b5bf;
+  --rw-ink: #1c1520;
+  --rw-text: #f1f0f4;
+  --rw-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--rw-text);
+  font-family: var(--rw-ui);
+  background: linear-gradient(180deg, var(--rw-sky-top), var(--rw-sky-bottom) 70%);
+  transition: filter 3s ease;
+}
+
+.rw.isStorm {
+  filter: brightness(0.72) saturate(0.8);
+}
+
+.rw kbd {
+  padding: 0 0.35em;
+  border: 1px solid rgba(238, 242, 239, 0.45);
+  border-radius: 3px;
+  font-family: var(--rw-ui);
+  font-size: 0.78em;
+}
+
+/* ---------- the world: a 16:9 scene that covers the screen ---------- */
+
+.rwViewport {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.rwViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.rwWorld {
+  --px: 0;
+  --py: 0;
+
+  position: relative;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  /* when the screen is wider than 16:9, keep the ground in view */
+  margin-top: min(0px, calc(100vh - 56.25vw));
+}
+
+.rw.isStorm .rwWorld {
+  animation: rwShake 0.18s linear infinite;
+}
+
+@keyframes rwShake {
+  0% { translate: 0 0; }
+  25% { translate: 1.5px -1px; }
+  50% { translate: -1px 1.5px; }
+  75% { translate: 1px 0.5px; }
+  100% { translate: 0 0; }
+}
+
+.rwCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rwFar {
+  transform: translate(calc(var(--px) * -8px), calc(var(--py) * -3px)) scale(1.02);
+}
+
+.rwMid {
+  transform: translate(calc(var(--px) * -18px), calc(var(--py) * -6px)) scale(1.03);
+}
+
+.rwLive {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ---------- pearls ---------- */
+
+.rwPearl {
+  position: absolute;
+  z-index: 2;
+  width: 20px;
+  height: 15px;
+  padding: 0;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(circle at 34% 32%, #fff 0 14%, var(--pearl) 46%, color-mix(in srgb, var(--pearl) 55%, #000) 100%);
+  box-shadow:
+    0 0 10px 2px color-mix(in srgb, var(--pearl) 70%, transparent),
+    0 0 34px 10px color-mix(in srgb, var(--pearl) 26%, transparent);
+  animation: rwPearlGlow 3.4s ease-in-out infinite;
+}
+
+/* a bigger hit area than the pearl itself */
+.rwPearl::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+}
+
+.rwPearl:nth-of-type(2n) {
+  animation-delay: -1.2s;
+}
+
+.rwPearl:nth-of-type(3n) {
+  animation-delay: -2.3s;
+}
+
+@keyframes rwPearlGlow {
+  50% {
+    box-shadow:
+      0 0 14px 4px color-mix(in srgb, var(--pearl) 85%, transparent),
+      0 0 46px 16px color-mix(in srgb, var(--pearl) 34%, transparent);
+  }
+}
+
+.rwPearl:hover,
+.rwPearl:focus-visible,
+.rwPearl.isOpen {
+  scale: 1.25;
+  outline: none;
+}
+
+.rwPearl:focus-visible::before {
+  outline: 1.5px dashed rgba(255, 255, 255, 0.55);
+  outline-offset: -10px;
+}
+
+.rwPearl.isRead {
+  animation: none;
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--pearl) 55%, transparent);
+}
+
+.rwPearlLabel {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--rw-text);
+  background: rgba(20, 15, 24, 0.8);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+
+.rwPearl:hover .rwPearlLabel,
+.rwPearl:focus-visible .rwPearlLabel {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* small white pixel cats; click to pet */
+.rwCat {
+  position: absolute;
+  z-index: 2;
+  width: calc(100% * 11 / 480);
+  aspect-ratio: 1;
+  padding: 0;
+  translate: -50% -100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rwCat:focus-visible {
+  outline: 1.5px dashed rgba(255, 255, 255, 0.7);
+  outline-offset: 4px;
+}
+
+.rwCatSprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+}
+
+.rwCatSprite .catFur {
+  fill: #f6f5f8;
+}
+
+.rwCatSprite .catShade {
+  fill: #c9c6d0;
+}
+
+.rwCatSprite .catEye {
+  fill: var(--rw-ink);
+  animation: rwCatBlink 5s steps(1) infinite;
+}
+
+@keyframes rwCatBlink {
+  0%, 94% { fill: var(--rw-ink); }
+  95%, 100% { fill: #f6f5f8; }
+}
+
+.rwCatSprite.isHopping {
+  animation: rwCatHop 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes rwCatHop {
+  0%, 100% { translate: 0 0; }
+  40% { translate: 0 -70%; }
+  70% { translate: 0 0; }
+  82% { translate: 0 -12%; }
+}
+
+.rwCatSays {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--rw-text);
+  background: rgba(20, 15, 24, 0.85);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  animation: rwReadingIn 0.2s ease-out;
+}
+
+/* ---------- rain, lightning, storm ---------- */
+
+.rwLightning {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  background: #f2f7ff;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.rwLightning.isFlashing {
+  animation: rwLightning 1s ease-out;
+}
+
+@keyframes rwLightning {
+  0% { opacity: 0; }
+  4% { opacity: 0.85; }
+  9% { opacity: 0.1; }
+  14% { opacity: 0.6; }
+  40% { opacity: 0.1; }
+  100% { opacity: 0; }
+}
+
+.rwStormShade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(20, 28, 30, 0.55), rgba(20, 28, 30, 0.2));
+  transition: opacity 3s ease;
+}
+
+.rw.isStorm .rwStormShade {
+  opacity: 1;
+}
+
+/* ---------- region title card ---------- */
+
+.rwTitle {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-content: start;
+  justify-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  padding-top: 23vh; /* the open sky between the two ledges */
+  pointer-events: none;
+  opacity: 0;
+  animation: rwTitle 5.5s ease-in-out forwards;
+}
+
+.rwTitleMain {
+  padding-left: 0.35em; /* balance the trailing letter-spacing */
+  font-size: clamp(1.4rem, 3vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--rw-ink);
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.7);
+}
+
+.rwTitleSub {
+  color: var(--rw-ink);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+@keyframes rwTitle {
+  0% { opacity: 0; filter: blur(6px); }
+  22% { opacity: 1; filter: blur(0); }
+  70% { opacity: 1; filter: blur(0); }
+  100% { opacity: 0; filter: blur(4px); }
+}
+
+/* ---------- interface ---------- */
+
+.rwHint {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  z-index: 6;
+  max-width: 34ch;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  background: rgba(20, 15, 24, 0.6);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.rwHint p {
+  margin: 0;
+}
+
+.rwHintMobile {
+  display: none;
+}
+
+.rwExit {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 6;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid rgba(238, 242, 239, 0.6);
+  border-radius: 6px;
+  background: rgba(12, 16, 15, 0.55);
+  color: var(--rw-text);
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rwExit:hover,
+.rwExit:focus-visible {
+  border-color: #fff;
+  background: rgba(12, 16, 15, 0.8);
+}
+
+.rwExit.canHibernate {
+  border-color: #fff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+.rwExit.isUrgent {
+  animation: rwUrgent 1s ease-in-out infinite;
+}
+
+@keyframes rwUrgent {
+  50% {
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.6);
+  }
+}
+
+.rwHud {
+  position: absolute;
+  left: 22px;
+  bottom: 20px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.rwCycle {
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+}
+
+.rwCycle circle {
+  fill: rgba(238, 242, 239, 0.18);
+  transition: fill 0.4s ease;
+}
+
+.rwCycle circle.isLit {
+  fill: var(--rw-text);
+}
+
+.rwCycle.isLow circle.isLit {
+  animation: rwBlink 0.7s steps(2) infinite;
+}
+
+@keyframes rwBlink {
+  50% {
+    fill: rgba(238, 242, 239, 0.25);
+    opacity: 0.3;
+  }
+}
+
+.rwCycle .rwCycleCore {
+  fill: rgba(12, 16, 15, 0.4);
+  stroke: var(--rw-text);
+  stroke-width: 2;
+}
+
+.rwCycleDrop {
+  fill: none;
+  stroke: var(--rw-text);
+  stroke-width: 2;
+}
+
+.rw.isStorm .rwCycleDrop {
+  fill: var(--rw-text);
+}
+
+.rwFood {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rwFoodSlot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rwFoodPip {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--rw-text);
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+
+.rwFoodPip.isFull {
+  background: var(--rw-text);
+}
+
+.rwFoodBar {
+  width: 2px;
+  height: 22px;
+  background: var(--rw-text);
+}
+
+/* ---------- reading a pearl ---------- */
+
+.rwReading {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 7;
+  width: min(620px, calc(100% - 24px));
+  padding: 1rem 1.25rem 0.8rem;
+  translate: -50% 0;
+  border: 2px solid rgba(238, 242, 239, 0.85);
+  border-radius: 10px;
+  background: rgba(6, 8, 8, 0.88);
+  cursor: pointer;
+  animation: rwReadingIn 0.25s ease-out;
+}
+
+@keyframes rwReadingIn {
+  from {
+    opacity: 0;
+    translate: -50% 10px;
+  }
+}
+
+.rwReadingHead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+}
+
+.rwReadingHead h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.rwReadingPearl {
+  width: 14px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fff 0 14%, var(--pearl) 50%);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pearl) 70%, transparent);
+}
+
+.rwReadingClose {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--rw-text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rwReadingClose:hover,
+.rwReadingClose:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.rwReadingText {
+  min-height: 6.5em;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  white-space: pre-line;
+}
+
+.rwCaret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--rw-text);
+  animation: rwBlink 0.8s steps(2) infinite;
+}
+
+.rwReadingHint {
+  margin: 0.4rem 0 0;
+  text-align: right;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 760px) {
+  .rwHint {
+    top: 64px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .rwHintMobile {
+    display: inline;
+  }
+
+  .rwTitleMain {
+    font-size: 1.35rem;
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+  }
+
+  .rwTitleSub {
+    font-size: 0.7rem;
+  }
+
+  .rwExit {
+    top: 14px;
+    right: 14px;
+  }
+
+  .rwHud {
+    left: 14px;
+    bottom: 14px;
+  }
+
+  .rwCycle {
+    width: 64px;
+    height: 64px;
+  }
+
+  .rwReading {
+    bottom: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw.isStorm .rwWorld,
+  .rwPearl,
+  .rwCatSprite.isHopping,
+  .rwCatSprite .catEye,
+  .rwCycle.isLow circle.isLit,
+  .rwExit.isUrgent,
+  .rwCaret {
+    animation: none;
+  }
+
+  .rwTitle {
+    animation-duration: 0.01s;
+    animation-delay: 4s;
+    opacity: 1;
+  }
+
+  .rwCanvas {
+    transition: none;
+  }
+}

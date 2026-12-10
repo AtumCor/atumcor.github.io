@@ -1,7 +1,7 @@
-/* Horizontal snap scroller + full-page sections */
+/* Horizontal snap scroller: fills whatever container it is placed in */
 .scroller {
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
 
   overflow-x: auto;
   overflow-y: hidden;
