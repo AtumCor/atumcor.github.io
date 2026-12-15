@@ -84,6 +84,14 @@ const MORE: Project[] = [
     summary: "Small automation scripts and macros for improving workflows and gameplay efficiency.",
     tags: ["AutoHotkey", "Automation", "Scripting"],
   },
+  {
+    slug: "flow_launcher_glazewm",
+    name: "GlazeWM for Flow Launcher",
+    url: "https://github.com/AtumCor/Flow.Launcher.Plugin.GlazeWM",
+    summary:
+      "Python plugin for controlling GlazeWM from Flow Launcher, with window search, workspace switching, shortcut lookup, and an optional smart hotkey priority mode (beta) to resolve conflicting shortcuts.",
+    tags: ["Python", "Windows API", "CLI", "Automation"],
+  },
 ];
 
 const BUILT_FOR_OTHERS: ShowcaseSite[] = [
