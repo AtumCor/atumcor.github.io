@@ -14,10 +14,60 @@ type Project = {
   url?: string;
   date?: { label: string; iso: string };
   badge?: string;
+  status?: string;
   tooltip?: string;
 };
 
 const FEATURED: Project[] = [
+  {
+    slug: "self_attendance",
+    name: "Self Attendance: Calendar Sync",
+    url: "https://github.com/MdFarhan0/Self-Attendance/pull/6",
+    date: { label: "Dec 2026", iso: "2026-12" },
+    status: "Open source · PR in review",
+    summary:
+      "Contribution to an open-source Android attendance tracker: optional, read-only calendar sync that links event series to subjects, imports classes in the background, and sends reminders for them.",
+    tags: ["Kotlin", "Android", "Room", "Open Source"],
+  },
+  {
+    slug: "chirakey",
+    name: "Chirakey: English Localization",
+    url: "https://github.com/4mplelab/chirakey/pull/6",
+    date: { label: "Dec 2026", iso: "2026-12" },
+    status: "Open source · PR in review",
+    summary:
+      "Contribution to a Japanese desktop app that keeps a ZMK keyboard's keymap on screen: a full English translation, a language setting that applies without a restart, and English user guides.",
+    tags: ["Rust", "Tauri", "JavaScript", "Open Source"],
+  },
+  {
+    slug: "car_search",
+    name: "Car Search Assistant",
+    url: "https://github.com/JESKers/CSE5914",
+    date: { label: "Summer 2026", iso: "2026-07" },
+    status: "Team project · CSE 5914",
+    summary:
+      "Car search and recommendation app that answers plain-English requests. I worked on the retrieval-augmented generation (RAG) side, connecting a local LLM to Elasticsearch results.",
+    tags: ["Python", "LangChain", "Ollama", "Elasticsearch", "Docker"],
+  },
+  {
+    slug: "object_counting",
+    name: "Object Counting",
+    url: "https://github.com/AtumCor/CSE5524-ObjectCounting",
+    date: { label: "Jul 2026", iso: "2026-07" },
+    status: "Team project · CSE 5524",
+    summary:
+      "Classical computer vision pipeline that detects and counts objects such as coins, pills, and candy in photos, using watershed segmentation to separate items that touch.",
+    tags: ["Python", "OpenCV", "scikit-image", "NumPy"],
+  },
+  {
+    slug: "flow_launcher_glazewm",
+    name: "GlazeWM for Flow Launcher",
+    url: "https://github.com/AtumCor/Flow.Launcher.Plugin.GlazeWM",
+    date: { label: "Dec 2026", iso: "2026-12" },
+    summary:
+      "Python plugin for controlling GlazeWM from Flow Launcher, with window search, workspace switching, shortcut lookup, and an optional smart hotkey priority mode (beta) to resolve conflicting shortcuts.",
+    tags: ["Python", "Windows API", "CLI", "Automation"],
+  },
   {
     slug: "portfolio",
     name: "Portfolio Website",
@@ -40,7 +90,7 @@ const FEATURED: Project[] = [
   {
     slug: "goosechase",
     name: "GooseChase",
-    url: "https://github.com/AtumCor/goosechase",
+    url: "https://github.com/alex-zhang97/goose-chase",
     date: { label: "2024", iso: "2024" },
     summary:
       "Interactive scavenger hunt style web application designed for organizing events, tracking challenges, and coordinating group participation.",
@@ -52,7 +102,7 @@ const MORE: Project[] = [
   {
     slug: "digital_wardrobe",
     name: "Digital Wardrobe",
-    url: "https://github.com/AtumCor/digital-wardrobe",
+    url: "https://github.com/alex-zhang97/digital-wardrobe",
     summary:
       "Web application for organizing clothing collections and experimenting with outfit combinations through a clean visual interface.",
     tags: ["React", "TypeScript", "Frontend"],
@@ -60,7 +110,7 @@ const MORE: Project[] = [
   {
     slug: "studi_buddi",
     name: "Studi-Buddi",
-    url: "https://github.com/AtumCor/studi-buddi",
+    url: "https://github.com/AtumCor/StudiBudi",
     badge: "2nd place · WildHack 2024",
     summary:
       "Study-partner matching app built in a 12-hour hackathon, with geolocation, preference-based matching, login, sessions, and real-time chat.",
@@ -83,14 +133,6 @@ const MORE: Project[] = [
     name: "Desktop Macro Collection",
     summary: "Small automation scripts and macros for improving workflows and gameplay efficiency.",
     tags: ["AutoHotkey", "Automation", "Scripting"],
-  },
-  {
-    slug: "flow_launcher_glazewm",
-    name: "GlazeWM for Flow Launcher",
-    url: "https://github.com/AtumCor/Flow.Launcher.Plugin.GlazeWM",
-    summary:
-      "Python plugin for controlling GlazeWM from Flow Launcher, with window search, workspace switching, shortcut lookup, and an optional smart hotkey priority mode (beta) to resolve conflicting shortcuts.",
-    tags: ["Python", "Windows API", "CLI", "Automation"],
   },
 ];
 
@@ -130,6 +172,7 @@ const entityInfo = (p: Project, classname: string) => ({
   tech: p.tags.join(", "),
   ...(p.date ? { date: p.date.label } : {}),
   ...(p.badge ? { award: p.badge } : {}),
+  ...(p.status ? { status: p.status } : {}),
   url: p.url ?? "(not public yet)",
 });
 
@@ -163,7 +206,7 @@ export default function CsProjects() {
             <Entity key={p.slug} info={entityInfo(p, "prop_project_featured")}>
               <article className="featuredProjectCard">
                 <div className="projectCardTop">
-                  <span className="projectEyebrow">Featured</span>
+                  <span className="projectEyebrow">{p.status ?? "Featured"}</span>
                   {p.date ? <time dateTime={p.date.iso}>{p.date.label}</time> : null}
                 </div>
                 <ProjectTitle project={p} />
