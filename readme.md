@@ -113,7 +113,7 @@ npm run dev
 Open the local server:
 
 ```text
-http://localhost:5173
+http://localhost:15173
 ```
 
 ---
