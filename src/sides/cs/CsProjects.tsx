@@ -15,6 +15,8 @@ type Project = {
   date?: { label: string; iso: string };
   badge?: string;
   status?: string;
+  /** set once the work has been merged upstream; shown as a green tag */
+  accepted?: string;
   tooltip?: string;
 };
 
@@ -34,7 +36,8 @@ const FEATURED: Project[] = [
     name: "Chirakey: English Localization",
     url: "https://github.com/4mplelab/chirakey/pull/6",
     date: { label: "Dec 2026", iso: "2026-12" },
-    status: "Open source · PR in review",
+    status: "Open source",
+    accepted: "Merged into Chirakey",
     summary:
       "Contribution to a Japanese desktop app that keeps a ZMK keyboard's keymap on screen: a full English translation, a language setting that applies without a restart, and English user guides.",
     tags: ["Rust", "Tauri", "JavaScript", "Open Source"],
@@ -64,6 +67,7 @@ const FEATURED: Project[] = [
     name: "GlazeWM for Flow Launcher",
     url: "https://github.com/AtumCor/Flow.Launcher.Plugin.GlazeWM",
     date: { label: "Dec 2026", iso: "2026-12" },
+    accepted: "Accepted into Flow Launcher",
     summary:
       "Python plugin for controlling GlazeWM from Flow Launcher, with window search, workspace switching, shortcut lookup, and an optional smart hotkey priority mode (beta) to resolve conflicting shortcuts.",
     tags: ["Python", "Windows API", "CLI", "Automation"],
@@ -173,6 +177,7 @@ const entityInfo = (p: Project, classname: string) => ({
   ...(p.date ? { date: p.date.label } : {}),
   ...(p.badge ? { award: p.badge } : {}),
   ...(p.status ? { status: p.status } : {}),
+  ...(p.accepted ? { accepted: p.accepted } : {}),
   url: p.url ?? "(not public yet)",
 });
 
@@ -209,6 +214,7 @@ export default function CsProjects() {
                   <span className="projectEyebrow">{p.status ?? "Featured"}</span>
                   {p.date ? <time dateTime={p.date.iso}>{p.date.label}</time> : null}
                 </div>
+                {p.accepted ? <span className="projectBadge projectBadge--accepted">✓ {p.accepted}</span> : null}
                 <ProjectTitle project={p} />
                 <p className="projectSummary">{p.summary}</p>
                 <div className="techTags">

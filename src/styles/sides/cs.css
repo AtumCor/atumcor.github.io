@@ -731,6 +731,10 @@
   font-weight: 600;
 }
 
+.projectBadge--accepted {
+  background: #7bd88f;
+}
+
 /* ---------- Loadout (TF2-style items) ---------- */
 
 .loadout {
